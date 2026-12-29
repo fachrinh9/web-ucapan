@@ -68,16 +68,19 @@
       border-radius: 12px; background: rgba(217, 130, 30, 0.08);
       color: #e6ccb2; font-size: 13px; cursor: pointer;
     }
-    input[type="file"]::file-selector-button {
-      background: #D9821E; color: #160f0a; border: none;
-      padding: 6px 12px; border-radius: 8px; font-weight: bold;
-      margin-right: 10px; cursor: pointer;
+    input[type="file"] {
+      display: none; /* Sembunyikan tulisan "Choose File" bawaan browser */
     }
-
-    #previewFoto {
-      display: none; width: 100%; max-height: 220px;
-      border-radius: 12px; margin-top: 10px; object-fit: cover;
-      border: 1px solid rgba(212, 163, 115, 0.4);
+    .btn-kamera {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px;
+      border: 1.5px dashed #D9821E; border-radius: 12px;
+      background: rgba(217, 130, 30, 0.12);
+      color: #D9821E; font-weight: bold; font-size: 14px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-kamera:hover {
+      background: rgba(217, 130, 30, 0.22);
     }
 
     .btn-primary {
@@ -129,8 +132,9 @@
       <textarea id="pesan" rows="4" placeholder="Tulis pesan atau doamu di sini..." required></textarea>
     </div>
 
-    <div class="form-group">
-      <label for="fileFoto">Ambil Foto Langsung di Lokasi (Opsional)</label>
+   <div class="form-group">
+      <label>Ambil Foto (Opsional)</label>
+      <label for="fileFoto" class="btn-kamera">📷 Take Camera</label>
       <input type="file" id="fileFoto" accept="image/*" capture="environment">
       <img id="previewFoto" alt="Preview foto">
     </div>
