@@ -7,7 +7,6 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
-      /* Background tema kopi: espresso gelap ke mocha hangat + tekstur bintik halus */
       background-color: #160f0a;
       background-image:
         radial-gradient(circle at 20% 20%, rgba(111, 78, 55, 0.35) 0%, transparent 50%),
@@ -19,7 +18,6 @@
       overflow-x: hidden;
     }
 
-    /* Ornamen uap / gelembung kopi lembut di latar belakang */
     .bg-coffee-glow {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
       width: 600px; height: 600px; border-radius: 50%;
@@ -29,7 +27,6 @@
 
     .wrapper { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
 
-    /* Header Monitor dengan Logo Sualoka + QR Code */
     .header {
       background: rgba(30, 20, 14, 0.85);
       backdrop-filter: blur(10px);
@@ -44,7 +41,6 @@
       display: flex; align-items: center; gap: 18px;
     }
 
-    /* Kotak Logo Sualoka */
     .sualoka-logo-box {
       background: #14100d;
       border: 1.5px solid #c89d66;
@@ -95,7 +91,6 @@
       border-radius: 8px; font-weight: bold; font-size: 12px;
     }
 
-    /* Area Kartu Ucapan Bergelembung */
     .grid-ucapan {
       display: flex;
       flex-wrap: wrap;
@@ -105,13 +100,11 @@
       padding: 10px 0 40px 0;
     }
 
-    /* Gaya Gelembung (Bubble) dengan Rotasi & Gerakan Melayang */
     .kartu-ucapan {
       width: 320px;
       background: linear-gradient(145deg, rgba(46, 32, 23, 0.92), rgba(28, 19, 13, 0.95));
       border: 1.5px solid rgba(212, 163, 115, 0.45);
       padding: 22px 24px;
-      /* Bentuk gelembung organik */
       border-radius: 34px 34px 34px 10px;
       box-shadow:
         0 14px 28px rgba(0, 0, 0, 0.45),
@@ -130,7 +123,6 @@
       z-index: 10;
     }
 
-    /* Variasi bentuk sudut gelembung agar lebih dinamis */
     .kartu-ucapan:nth-child(even) {
       border-radius: 34px 34px 10px 34px;
     }
@@ -138,17 +130,10 @@
       border-radius: 28px 40px 32px 28px;
     }
 
-    /* Animasi melayang naik-turun + rotasi miring kanan-kiri */
     @keyframes floatBubble {
-      0% {
-        transform: translateY(0px) rotate(var(--rot-awal, -2deg));
-      }
-      50% {
-        transform: translateY(-12px) rotate(0deg);
-      }
-      100% {
-        transform: translateY(6px) rotate(var(--rot-akhir, 2.5deg));
-      }
+      0% { transform: translateY(0px) rotate(var(--rot-awal, -2deg)); }
+      50% { transform: translateY(-12px) rotate(0deg); }
+      100% { transform: translateY(6px) rotate(var(--rot-akhir, 2.5deg)); }
     }
 
     .kartu-ucapan h4 {
@@ -180,13 +165,10 @@
 <div class="wrapper">
   <div class="header">
     <div class="brand-container">
-      <!-- Logo Sualoka -->
       <div class="sualoka-logo-box">
         <svg width="58" height="32" viewBox="0 0 120 65" fill="none" xmlns="http://w3.org">
-          <!-- Lengkungan Kubah Kembar -->
           <path d="M12 56 C12 24, 58 24, 66 56" stroke="#F5EBE0" stroke-width="5" stroke-linecap="round"/>
           <path d="M54 56 C62 24, 108 24, 108 56" stroke="#F5EBE0" stroke-width="5" stroke-linecap="round"/>
-          <!-- Biji Kopi di Tengah -->
           <ellipse cx="60" cy="43" rx="8" ry="11" fill="#C89D66"/>
           <path d="M60 33 C57 40, 63 46, 60 53" stroke="#14100D" stroke-width="2" stroke-linecap="round"/>
         </svg>
@@ -260,7 +242,6 @@
           dateStyle: 'medium', timeStyle: 'short'
         });
 
-        // Variasi kecepatan, jeda, dan sudut rotasi agar tiap gelembung bergerak alami & tidak seragam
         const durasi = (5 + (index % 4) * 1.2).toFixed(1) + 's';
         const delay = '-' + (index * 0.9).toFixed(1) + 's';
         const rotAwal = (index % 2 === 0 ? -2.2 : 1.8) + 'deg';
@@ -270,3 +251,30 @@
         div.className = 'kartu-ucapan';
         div.style.setProperty('--durasi', durasi);
         div.style.setProperty('--delay', delay);
+        div.style.setProperty('--rot-awal', rotAwal);
+        div.style.setProperty('--rot-akhir', rotAkhir);
+
+        div.innerHTML = `
+          <div>
+            <h4>${escapeHtml(item.nama)}</h4>
+            <p>${escapeHtml(item.pesan)}</p>
+            ${item.foto_url ? `<img src="${escapeHtml(item.foto_url)}" alt="Foto ucapan">` : ''}
+          </div>
+          <div class="waktu">${tanggal}</div>
+        `;
+        listUcapan.appendChild(div);
+      });
+    } catch (error) {
+      listUcapan.innerHTML = '<p style="color:#ff6b6b;">Error koneksi: ' + escapeHtml(error.message) + '</p>';
+    }
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    return String(text).replace(/[&<>"']/g, function(m) {
+return { '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m];
+});
+}
+
+muatUcapan();
+setInterval(muatUcapan, 5000);
