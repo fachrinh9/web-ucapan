@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kirim Ucapan & Doa</title>
+  <title>Kirim Ucapan - Sualoka</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
       background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
       margin: 0; padding: 20px; color: #333;
-      display: flex; justify-content: center;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
     }
     .container {
-      width: 100%; max-width: 550px; background: #fff;
-      padding: 25px; border-radius: 16px;
+      width: 100%; max-width: 500px; background: #fff;
+      padding: 28px; border-radius: 16px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-    h1 { text-align: center; color: #e91e63; margin-bottom: 5px; }
+    h1 { text-align: center; color: #e91e63; margin: 0 0 5px 0; }
     p.subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -33,22 +33,20 @@
       display: none; max-width: 100%; max-height: 220px;
       border-radius: 10px; margin-top: 10px; object-fit: cover;
     }
-    button {
-      width: 100%; padding: 12px; background: #e91e63; color: white;
+    .btn-primary {
+      width: 100%; padding: 13px; background: #e91e63; color: white;
       border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
       cursor: pointer; transition: 0.2s;
     }
-    button:hover { background: #c2185b; }
-    button:disabled { background: #ccc; cursor: not-allowed; }
-    .daftar-ucapan { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
-    .kartu-ucapan {
-      background: #fff5f8; border-left: 4px solid #e91e63;
-      padding: 15px; border-radius: 10px; margin-bottom: 15px;
+    .btn-primary:hover { background: #c2185b; }
+    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+    .link-wall {
+      display: block; text-align: center; margin-top: 18px;
+      padding: 11px; border: 1px solid #e91e63; border-radius: 10px;
+      color: #e91e63; text-decoration: none; font-weight: 600; font-size: 14px;
+      transition: 0.2s;
     }
-    .kartu-ucapan h4 { margin: 0 0 5px 0; color: #c2185b; }
-    .kartu-ucapan p { margin: 0 0 10px 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
-    .kartu-ucapan img { max-width: 100%; border-radius: 8px; margin-top: 8px; margin-bottom: 8px; display: block; }
-    .waktu { font-size: 11px; color: #888; }
+    .link-wall:hover { background: #fff5f8; }
   </style>
 </head>
 <body>
@@ -74,13 +72,10 @@
       <img id="previewFoto" alt="Preview foto">
     </div>
 
-    <button type="submit" id="btnKirim">Kirim Ucapan</button>
+    <button type="submit" id="btnKirim" class="btn-primary">Kirim Ucapan</button>
   </form>
 
-  <div class="daftar-ucapan">
-    <h3>Ucapan Masuk (<span id="jumlahUcapan">0</span>)</h3>
-    <div id="listUcapan">Memuat ucapan...</div>
-  </div>
+  <a href="ucapan.html" class="link-wall">Lihat Ucapan Masuk →</a>
 </div>
 
 <script>
@@ -99,8 +94,6 @@
   const form = document.getElementById('formUcapan');
   const fileInput = document.getElementById('fileFoto');
   const previewFoto = document.getElementById('previewFoto');
-  const listUcapan = document.getElementById('listUcapan');
-  const jumlahUcapan = document.getElementById('jumlahUcapan');
   const btnKirim = document.getElementById('btnKirim');
 
   fileInput.addEventListener('change', () => {
@@ -164,47 +157,6 @@
     return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${namaFile}`;
   }
 
-  async function muatUcapan() {
-    try {
-      const response = await fetch(`${API_ENDPOINT}?select=*&order=created_at.desc`, {
-        method: 'GET',
-        headers: HEADERS
-      });
-
-      if (!response.ok) {
-        const errText = await response.text();
-        throw new Error(errText || response.statusText);
-      }
-
-      const data = await response.json();
-      jumlahUcapan.textContent = data.length;
-
-      if (data.length === 0) {
-        listUcapan.innerHTML = '<p style="color:#888;">Belum ada ucapan. Jadilah yang pertama!</p>';
-        return;
-      }
-
-      listUcapan.innerHTML = '';
-      data.forEach(item => {
-        const tanggal = new Date(item.created_at).toLocaleString('id-ID', {
-          dateStyle: 'medium', timeStyle: 'short'
-        });
-
-        const div = document.createElement('div');
-        div.className = 'kartu-ucapan';
-        div.innerHTML = `
-          <h4>${escapeHtml(item.nama)}</h4>
-          <p>${escapeHtml(item.pesan)}</p>
-          ${item.foto_url ? `<img src="${escapeHtml(item.foto_url)}" alt="Foto ucapan">` : ''}
-          <div class="waktu">${tanggal}</div>
-        `;
-        listUcapan.appendChild(div);
-      });
-    } catch (error) {
-      listUcapan.innerHTML = '<p style="color:red;">Error koneksi: ' + escapeHtml(error.message) + '</p>';
-    }
-  }
-
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     btnKirim.disabled = true;
@@ -233,25 +185,14 @@
         throw new Error(errText || response.statusText);
       }
 
-      form.reset();
-      previewFoto.style.display = 'none';
-      await muatUcapan();
+      // Langsung pindah ke halaman Ucapan Masuk setelah berhasil kirim
+      window.location.href = 'ucapan.html';
     } catch (error) {
       alert(error.message);
-    } finally {
       btnKirim.disabled = false;
       btnKirim.textContent = 'Kirim Ucapan';
     }
   });
-
-  function escapeHtml(text) {
-    if (!text) return '';
-    return String(text).replace(/[&<>"']/g, function(m) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
-    });
-  }
-
-  muatUcapan();
 </script>
 
 </body>
