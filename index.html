@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kirim Ucapan & Doa</title>
-  <!-- Menggunakan Supabase JS CDN -->
   <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -20,7 +19,6 @@
     }
     h1 { text-align: center; color: #e91e63; margin-bottom: 5px; }
     p.subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
-    
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
     input, textarea {
@@ -28,7 +26,6 @@
       border-radius: 10px; font-size: 14px; outline: none;
     }
     input:focus, textarea:focus { border-color: #e91e63; }
-    
     button {
       width: 100%; padding: 12px; background: #e91e63; color: white;
       border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
@@ -36,7 +33,6 @@
     }
     button:hover { background: #c2185b; }
     button:disabled { background: #ccc; cursor: not-allowed; }
-
     .daftar-ucapan { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
     .kartu-ucapan {
       background: #fff5f8; border-left: 4px solid #e91e63;
@@ -73,19 +69,15 @@
     <button type="submit" id="btnKirim">Kirim Ucapan</button>
   </form>
 
-  <div class="daftar-ucapan"> 
-  ('https://lopmvvophjvbyzdnjveh.supabase.co' dan 'sb_publishable_2udJEp3xeDGlJrbICLU1tg_tTRLILb0')
+  <div class="daftar-ucapan">
     <h3>Ucapan Masuk (<span id="jumlahUcapan">0</span>)</h3>
     <div id="listUcapan">Memuat ucapan...</div>
   </div>
 </div>
 
 <script>
-  // ==========================================
-  // GANTI DUA BARIS DI BAWAH DENGAN DATA SUPABASE KAMU
-  // ==========================================
   const SUPABASE_URL = 'https://supabase.co';
-  const SUPABASE_ANON_KEY = 'ISI-ANON-PUBLIC-KEY-KAMU';
+  const SUPABASE_ANON_KEY = 'sb_publishable_2udJEp3xeDGIJrblCLU1tg_tTRLILb0';
 
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -94,7 +86,6 @@
   const jumlahUcapan = document.getElementById('jumlahUcapan');
   const btnKirim = document.getElementById('btnKirim');
 
-  // Fungsi mengambil data ucapan dari Supabase
   async function muatUcapan() {
     const { data, error } = await supabaseClient
       .from('ucapan')
@@ -130,7 +121,6 @@
     });
   }
 
-  // Fungsi mengirim ucapan baru ke Supabase
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     btnKirim.disabled = true;
@@ -151,11 +141,10 @@
       alert('Gagal mengirim: ' + error.message);
     } else {
       form.reset();
-      muatUcapan(); // Refresh daftar ucapan
+      muatUcapan();
     }
   });
 
-  // Keamanan dasar mencegah kode HTML berbahaya (XSS)
   function escapeHtml(text) {
     if (!text) return '';
     return text.replace(/[&<>"']/g, function(m) {
@@ -163,7 +152,6 @@
     });
   }
 
-  // Jalankan saat halaman dibuka
   muatUcapan();
 </script>
 
