@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kirim Ucapan & Doa</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
@@ -76,10 +75,16 @@
 </div>
 
 <script>
-  const SUPABASE_URL = 'https://supabase.co';
-  const SUPABASE_ANON_KEY = 'sb_publishable_2udJEp3xeDGIJrblCLU1tg_tTRLILb0';
+  const SUPABASE_URL = 'https://lopmvvophjvbyzdnjveh.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_2udJEp3xeDGIJrblCLU1tg_tTRLILb0';
+  const API_ENDPOINT = `${SUPABASE_URL}/rest/v1/ucapan`;
 
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const HEADERS = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=minimal'
+  };
 
   const form = document.getElementById('formUcapan');
   const listUcapan = document.getElementById('listUcapan');
@@ -87,38 +92,44 @@
   const btnKirim = document.getElementById('btnKirim');
 
   async function muatUcapan() {
-    const { data, error } = await supabaseClient
-      .from('ucapan')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      listUcapan.innerHTML = '<p style="color:red;">Gagal memuat ucapan: ' + error.message + '</p>';
-      return;
-    }
-
-    jumlahUcapan.textContent = data.length;
-    if (data.length === 0) {
-      listUcapan.innerHTML = '<p style="color:#888;">Belum ada ucapan. Jadilah yang pertama!</p>';
-      return;
-    }
-
-    listUcapan.innerHTML = '';
-    data.forEach(item => {
-      const tanggal = new Date(item.created_at).toLocaleString('id-ID', {
-        dateStyle: 'medium', timeStyle: 'short'
+    try {
+      const response = await fetch(`${API_ENDPOINT}?select=*&order=created_at.desc`, {
+        method: 'GET',
+        headers: HEADERS
       });
 
-      const div = document.createElement('div');
-      div.className = 'kartu-ucapan';
-      div.innerHTML = `
-        <h4>${escapeHtml(item.nama)}</h4>
-        <p>${escapeHtml(item.pesan)}</p>
-        ${item.foto_url ? `<img src="${escapeHtml(item.foto_url)}" alt="Foto ucapan">` : ''}
-        <div class="waktu">${tanggal}</div>
-      `;
-      listUcapan.appendChild(div);
-    });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || response.statusText);
+      }
+
+      const data = await response.json();
+      jumlahUcapan.textContent = data.length;
+
+      if (data.length === 0) {
+        listUcapan.innerHTML = '<p style="color:#888;">Belum ada ucapan. Jadilah yang pertama!</p>';
+        return;
+      }
+
+      listUcapan.innerHTML = '';
+      data.forEach(item => {
+        const tanggal = new Date(item.created_at).toLocaleString('id-ID', {
+          dateStyle: 'medium', timeStyle: 'short'
+        });
+
+        const div = document.createElement('div');
+        div.className = 'kartu-ucapan';
+        div.innerHTML = `
+          <h4>${escapeHtml(item.nama)}</h4>
+          <p>${escapeHtml(item.pesan)}</p>
+          ${item.foto_url ? `<img src="${escapeHtml(item.foto_url)}" alt="Foto ucapan">` : ''}
+          <div class="waktu">${tanggal}</div>
+        `;
+        listUcapan.appendChild(div);
+      });
+    } catch (error) {
+      listUcapan.innerHTML = '<p style="color:red;">Error koneksi: ' + escapeHtml(error.message) + '</p>';
+    }
   }
 
   form.addEventListener('submit', async (e) => {
@@ -130,24 +141,31 @@
     const pesan = document.getElementById('pesan').value.trim();
     const foto_url = document.getElementById('foto_url').value.trim() || null;
 
-    const { error } = await supabaseClient
-      .from('ucapan')
-      .insert([{ nama, pesan, foto_url }]);
+    try {
+      const response = await fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ nama, pesan, foto_url })
+      });
 
-    btnKirim.disabled = false;
-    btnKirim.textContent = 'Kirim Ucapan';
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(errText || response.statusText);
+      }
 
-    if (error) {
-      alert('Gagal mengirim: ' + error.message);
-    } else {
       form.reset();
-      muatUcapan();
+      await muatUcapan();
+    } catch (error) {
+      alert('Gagal mengirim: ' + error.message);
+    } finally {
+      btnKirim.disabled = false;
+      btnKirim.textContent = 'Kirim Ucapan';
     }
   });
 
   function escapeHtml(text) {
     if (!text) return '';
-    return text.replace(/[&<>"']/g, function(m) {
+    return String(text).replace(/[&<>"']/g, function(m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
     });
   }
