@@ -122,8 +122,13 @@
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
       display: flex; flex-direction: column; justify-content: space-between;
       /* Gerakan gelombang melayang & rotasi tetap aktif terus */
-      animation: floatwave var(--durasi, 6s) ease-in-out infinite alternate !important;
+      animation: floatBubble var(--durasi, 6s) ease-in-out infinite alternate !important;
       animation-delay: var(--delay, 0s);
+    }
+    @keyframes floatBubble {
+      0% { transform: translateY(0px) rotate(var(--rot-awal, -2.5deg)); }
+      50% { transform: translateY(-10px) rotate(0deg); }
+      100% { transform: translateY(6px) rotate(var(--rot-akhir, 2.5deg)); 
     }
     .kartu-ucapan h4 { margin: 0 0 5px 0; color: #e6ccb2; font-size: 14px; }
     .kartu-ucapan p { margin: 0 0 8px 0; font-size: 12.5px; line-height: 1.45; color: #f5ebe0; white-space: pre-line; }
