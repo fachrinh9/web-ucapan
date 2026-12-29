@@ -105,18 +105,24 @@
       touch-action: none;
       cursor: grab;
       user-select: none;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
-    .bubble-drag-wrapper:active { cursor: grabbing; z-index: 50; }
+    .bubble-drag-wrapper.sedang-geser {
+      cursor: grabbing;
+      z-index: 100;
+      transition: none; /* Ikut jari secara instan saat digeser */
+    }
 
     .kartu-ucapan {
-      width: 220px; /* Ukuran lebih kecil */
+      width: 220px;
       background: linear-gradient(145deg, rgba(46, 32, 23, 0.94), rgba(28, 19, 13, 0.96));
       border: 1.5px solid rgba(212, 163, 115, 0.45);
       padding: 14px 16px;
       border-radius: 26px 26px 26px 8px;
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
       display: flex; flex-direction: column; justify-content: space-between;
-      animation: floatBubble var(--durasi, 6s) ease-in-out infinite alternate;
+      /* Gerakan bergelembung melayang & rotasi tetap aktif terus */
+      animation: floatBubble var(--durasi, 6s) ease-in-out infinite alternate !important;
       animation-delay: var(--delay, 0s);
     }
     .kartu-ucapan h4 { margin: 0 0 5px 0; color: #e6ccb2; font-size: 14px; }
@@ -239,24 +245,46 @@
           <div class="waktu">${tanggal}</div>
         `;
 
-        // Event geser jari (touchscreen) & mouse
-        let posX = 0, posY = 0, awalX = 0, awalY = 0, geser = false;
+      let awalX = 0, awalY = 0, geser = false;
+
         wrapper.addEventListener('pointerdown', (e) => {
           geser = true;
-          wrapper.style.zIndex = Date.now() % 10000;
-          awalX = e.clientX - posX;
-          awalY = e.clientY - posY;
+          wrapper.classList.add('sedang-geser');
+          awalX = e.clientX;
+          awalY = e.clientY;
           wrapper.setPointerCapture(e.pointerId);
         });
+
         wrapper.addEventListener('pointermove', (e) => {
           if (!geser) return;
-          posX = e.clientX - awalX;
-          posY = e.clientY - awalY;
-          wrapper.style.transform = `translate(${posX}px, ${posY}px)`;
+          const dx = e.clientX - awalX;
+          const dy = e.clientY - awalY;
+          wrapper.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
         });
+
         wrapper.addEventListener('pointerup', (e) => {
+          if (!geser) return;
           geser = false;
+          wrapper.classList.remove('sedang-geser');
           wrapper.releasePointerCapture(e.pointerId);
+
+          // Sembunyikan sementara kartu yang dipegang untuk mendeteksi kartu di bawah jari
+          wrapper.style.visibility = 'hidden';
+          const elemenBawah = document.elementFromPoint(e.clientX, e.clientY);
+          wrapper.style.visibility = 'visible';
+
+          const targetWrapper = elemenBawah ? elemenBawah.closest('.bubble-drag-wrapper') : null;
+
+          // Jika dilepas di atas kartu lain, tukar posisinya (swap) agar tidak tertimpa
+          if (targetWrapper && targetWrapper !== wrapper) {
+            const parent = wrapper.parentNode;
+            const siblingA = wrapper.nextSibling === targetWrapper ? wrapper : wrapper.nextSibling;
+            parent.insertBefore(wrapper, targetWrapper);
+            parent.insertBefore(targetWrapper, siblingA);
+          }
+
+          // Kembalikan offset geser ke 0 agar rapi di slot barunya & tetap bergelembung
+          wrapper.style.transform = '';
         });
 
         wrapper.appendChild(div);
