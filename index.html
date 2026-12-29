@@ -20,11 +20,19 @@
     p.subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
     .form-group { margin-bottom: 15px; }
     label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-    input, textarea {
+    input[type="text"], textarea {
       width: 100%; padding: 12px; border: 1px solid #ddd;
       border-radius: 10px; font-size: 14px; outline: none;
     }
-    input:focus, textarea:focus { border-color: #e91e63; }
+    input[type="text"]:focus, textarea:focus { border-color: #e91e63; }
+    input[type="file"] {
+      width: 100%; padding: 10px; border: 1px dashed #e91e63;
+      border-radius: 10px; background: #fff9fb; font-size: 13px; cursor: pointer;
+    }
+    #previewFoto {
+      display: none; max-width: 100%; max-height: 220px;
+      border-radius: 10px; margin-top: 10px; object-fit: cover;
+    }
     button {
       width: 100%; padding: 12px; background: #e91e63; color: white;
       border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
@@ -39,7 +47,7 @@
     }
     .kartu-ucapan h4 { margin: 0 0 5px 0; color: #c2185b; }
     .kartu-ucapan p { margin: 0 0 10px 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
-    .kartu-ucapan img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
+    .kartu-ucapan img { max-width: 100%; border-radius: 8px; margin-top: 8px; margin-bottom: 8px; display: block; }
     .waktu { font-size: 11px; color: #888; }
   </style>
 </head>
@@ -61,8 +69,9 @@
     </div>
 
     <div class="form-group">
-      <label for="foto_url">Link Foto (Opsional)</label>
-      <input type="url" id="foto_url" placeholder="https://contoh.com">
+      <label for="fileFoto">Upload Foto dari Galeri (Opsional)</label>
+      <input type="file" id="fileFoto" accept="image/*">
+      <img id="previewFoto" alt="Preview foto">
     </div>
 
     <button type="submit" id="btnKirim">Kirim Ucapan</button>
@@ -75,8 +84,9 @@
 </div>
 
 <script>
-  const SUPABASE_URL = 'https://lopmvvophjvbyzdnjveh.supabase.co';
+  const SUPABASE_URL = 'https://supabase.co';
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxvcG12dm9waGp2Ynl6ZG5qdmVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTM0MDIsImV4cCI6MjExNDEyOTQwMn0.Wnz6W53TdlBaZIpb_Ky43OYfgroe4RaFQmgknpJyPgU';
+  const BUCKET_NAME = 'foto-ucapan';
   const API_ENDPOINT = `${SUPABASE_URL}/rest/v1/ucapan`;
 
   const HEADERS = {
@@ -87,9 +97,72 @@
   };
 
   const form = document.getElementById('formUcapan');
+  const fileInput = document.getElementById('fileFoto');
+  const previewFoto = document.getElementById('previewFoto');
   const listUcapan = document.getElementById('listUcapan');
   const jumlahUcapan = document.getElementById('jumlahUcapan');
   const btnKirim = document.getElementById('btnKirim');
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (file) {
+      previewFoto.src = URL.createObjectURL(file);
+      previewFoto.style.display = 'block';
+    } else {
+      previewFoto.style.display = 'none';
+    }
+  });
+
+  function kompresFoto(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxLebar = 1000;
+          let lebar = img.width;
+          let tinggi = img.height;
+
+          if (lebar > maxLebar) {
+            tinggi = Math.round((tinggi * maxLebar) / lebar);
+            lebar = maxLebar;
+          }
+
+          canvas.width = lebar;
+          canvas.height = tinggi;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, lebar, tinggi);
+          canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.8);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadKeStorage(file) {
+    const blobTerkompres = await kompresFoto(file);
+    const namaFile = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.jpg`;
+    const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${BUCKET_NAME}/${namaFile}`;
+
+    const res = await fetch(uploadUrl, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': `Bearer ${SUPABASE_KEY}`,
+        'Content-Type': 'image/jpeg'
+      },
+      body: blobTerkompres
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error('Gagal upload foto: ' + errText);
+    }
+
+    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_NAME}/${namaFile}`;
+  }
 
   async function muatUcapan() {
     try {
@@ -139,9 +212,16 @@
 
     const nama = document.getElementById('nama').value.trim();
     const pesan = document.getElementById('pesan').value.trim();
-    const foto_url = document.getElementById('foto_url').value.trim() || null;
+    const file = fileInput.files[0];
 
     try {
+      let foto_url = null;
+      if (file) {
+        btnKirim.textContent = 'Mengunggah foto...';
+        foto_url = await uploadKeStorage(file);
+        btnKirim.textContent = 'Menyimpan ucapan...';
+      }
+
       const response = await fetch(API_ENDPOINT, {
         method: 'POST',
         headers: HEADERS,
@@ -154,9 +234,10 @@
       }
 
       form.reset();
+      previewFoto.style.display = 'none';
       await muatUcapan();
     } catch (error) {
-      alert('Gagal mengirim: ' + error.message);
+      alert(error.message);
     } finally {
       btnKirim.disabled = false;
       btnKirim.textContent = 'Kirim Ucapan';
