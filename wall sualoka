@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirim Ucapan & Doa</title>
+  <!-- Menggunakan Supabase JS CDN -->
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+      margin: 0; padding: 20px; color: #333;
+      display: flex; justify-content: center;
+    }
+    .container {
+      width: 100%; max-width: 550px; background: #fff;
+      padding: 25px; border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h1 { text-align: center; color: #e91e63; margin-bottom: 5px; }
+    p.subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
+    
+    .form-group { margin-bottom: 15px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    input, textarea {
+      width: 100%; padding: 12px; border: 1px solid #ddd;
+      border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: #e91e63; }
+    
+    button {
+      width: 100%; padding: 12px; background: #e91e63; color: white;
+      border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
+      cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: #c2185b; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+
+    .daftar-ucapan { margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px; }
+    .kartu-ucapan {
+      background: #fff5f8; border-left: 4px solid #e91e63;
+      padding: 15px; border-radius: 10px; margin-bottom: 15px;
+    }
+    .kartu-ucapan h4 { margin: 0 0 5px 0; color: #c2185b; }
+    .kartu-ucapan p { margin: 0 0 10px 0; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+    .kartu-ucapan img { max-width: 100%; border-radius: 8px; margin-top: 8px; }
+    .waktu { font-size: 11px; color: #888; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Kirim Ucapan 🎉</h1>
+  <p class="subtitle">Tulis doa, harapan, atau pesan spesialmu di bawah ini</p>
+
+  <form id="formUcapan">
+    <div class="form-group">
+      <label for="nama">Nama Pengirim</label>
+      <input type="text" id="nama" placeholder="Contoh: Budi Santoso" required>
+    </div>
+
+    <div class="form-group">
+      <label for="pesan">Isi Ucapan</label>
+      <textarea id="pesan" rows="4" placeholder="Tulis ucapanmu di sini..." required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="foto_url">Link Foto (Opsional)</label>
+      <input type="url" id="foto_url" placeholder="https://contoh.com">
+    </div>
+
+    <button type="submit" id="btnKirim">Kirim Ucapan</button>
+  </form>
+
+  <div class="daftar-ucapan"> 
+  ('https://lopmvvophjvbyzdnjveh.supabase.co' dan 'sb_publishable_2udJEp3xeDGlJrbICLU1tg_tTRLILb0')
+    <h3>Ucapan Masuk (<span id="jumlahUcapan">0</span>)</h3>
+    <div id="listUcapan">Memuat ucapan...</div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // GANTI DUA BARIS DI BAWAH DENGAN DATA SUPABASE KAMU
+  // ==========================================
+  const SUPABASE_URL = 'https://supabase.co';
+  const SUPABASE_ANON_KEY = 'ISI-ANON-PUBLIC-KEY-KAMU';
+
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const form = document.getElementById('formUcapan');
+  const listUcapan = document.getElementById('listUcapan');
+  const jumlahUcapan = document.getElementById('jumlahUcapan');
+  const btnKirim = document.getElementById('btnKirim');
+
+  // Fungsi mengambil data ucapan dari Supabase
+  async function muatUcapan() {
+    const { data, error } = await supabaseClient
+      .from('ucapan')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      listUcapan.innerHTML = '<p style="color:red;">Gagal memuat ucapan: ' + error.message + '</p>';
+      return;
+    }
+
+    jumlahUcapan.textContent = data.length;
+    if (data.length === 0) {
+      listUcapan.innerHTML = '<p style="color:#888;">Belum ada ucapan. Jadilah yang pertama!</p>';
+      return;
+    }
+
+    listUcapan.innerHTML = '';
+    data.forEach(item => {
+      const tanggal = new Date(item.created_at).toLocaleString('id-ID', {
+        dateStyle: 'medium', timeStyle: 'short'
+      });
+
+      const div = document.createElement('div');
+      div.className = 'kartu-ucapan';
+      div.innerHTML = `
+        <h4>${escapeHtml(item.nama)}</h4>
+        <p>${escapeHtml(item.pesan)}</p>
+        ${item.foto_url ? `<img src="${escapeHtml(item.foto_url)}" alt="Foto ucapan">` : ''}
+        <div class="waktu">${tanggal}</div>
+      `;
+      listUcapan.appendChild(div);
+    });
+  }
+
+  // Fungsi mengirim ucapan baru ke Supabase
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btnKirim.disabled = true;
+    btnKirim.textContent = 'Mengirim...';
+
+    const nama = document.getElementById('nama').value.trim();
+    const pesan = document.getElementById('pesan').value.trim();
+    const foto_url = document.getElementById('foto_url').value.trim() || null;
+
+    const { error } = await supabaseClient
+      .from('ucapan')
+      .insert([{ nama, pesan, foto_url }]);
+
+    btnKirim.disabled = false;
+    btnKirim.textContent = 'Kirim Ucapan';
+
+    if (error) {
+      alert('Gagal mengirim: ' + error.message);
+    } else {
+      form.reset();
+      muatUcapan(); // Refresh daftar ucapan
+    }
+  });
+
+  // Keamanan dasar mencegah kode HTML berbahaya (XSS)
+  function escapeHtml(text) {
+    if (!text) return '';
+    return text.replace(/[&<>"']/g, function(m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+    });
+  }
+
+  // Jalankan saat halaman dibuka
+  muatUcapan();
+</script>
+
+</body>
+</html>
