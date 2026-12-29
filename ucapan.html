@@ -100,57 +100,30 @@
       padding: 10px 0 40px 0;
     }
 
-    .kartu-ucapan {
-      width: 320px;
-      background: linear-gradient(145deg, rgba(46, 32, 23, 0.92), rgba(28, 19, 13, 0.95));
-      border: 1.5px solid rgba(212, 163, 115, 0.45);
-      padding: 22px 24px;
-      border-radius: 34px 34px 34px 10px;
-      box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.45),
-        inset 0 2px 10px rgba(255, 240, 220, 0.08);
-      display: flex; flex-direction: column; justify-content: space-between;
+.bubble-drag-wrapper {
       position: relative;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    .bubble-drag-wrapper:active { cursor: grabbing; z-index: 50; }
+
+    .kartu-ucapan {
+      width: 220px; /* Ukuran lebih kecil */
+      background: linear-gradient(145deg, rgba(46, 32, 23, 0.94), rgba(28, 19, 13, 0.96));
+      border: 1.5px solid rgba(212, 163, 115, 0.45);
+      padding: 14px 16px;
+      border-radius: 26px 26px 26px 8px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+      display: flex; flex-direction: column; justify-content: space-between;
       animation: floatBubble var(--durasi, 6s) ease-in-out infinite alternate;
       animation-delay: var(--delay, 0s);
-      transition: transform 0.3s ease;
     }
-
-    .kartu-ucapan:hover {
-      animation-play-state: paused;
-      transform: scale(1.04) rotate(0deg) !important;
-      border-color: #e6ccb2;
-      z-index: 10;
-    }
-
-    .kartu-ucapan:nth-child(even) {
-      border-radius: 34px 34px 10px 34px;
-    }
-    .kartu-ucapan:nth-child(3n) {
-      border-radius: 28px 40px 32px 28px;
-    }
-
-    @keyframes floatBubble {
-      0% { transform: translateY(0px) rotate(var(--rot-awal, -2deg)); }
-      50% { transform: translateY(-12px) rotate(0deg); }
-      100% { transform: translateY(6px) rotate(var(--rot-akhir, 2.5deg)); }
-    }
-
-    .kartu-ucapan h4 {
-      margin: 0 0 8px 0; color: #e6ccb2; font-size: 18px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .kartu-ucapan h4::before {
-      content: "☕"; font-size: 15px;
-    }
-    .kartu-ucapan p {
-      margin: 0 0 14px 0; font-size: 15px; line-height: 1.55;
-      color: #f5ebe0; white-space: pre-line;
-    }
+    .kartu-ucapan h4 { margin: 0 0 5px 0; color: #e6ccb2; font-size: 14px; }
+    .kartu-ucapan p { margin: 0 0 8px 0; font-size: 12.5px; line-height: 1.45; color: #f5ebe0; white-space: pre-line; }
     .kartu-ucapan img {
-      width: 100%; max-height: 250px; object-fit: cover;
-      border-radius: 20px; margin-bottom: 12px;
-      border: 1px solid rgba(212, 163, 115, 0.3);
+      width: 100%; max-height: 150px; object-fit: cover;
+      border-radius: 14px; margin-bottom: 8px; pointer-events: none;
     }
     .waktu {
       font-size: 11px; color: #a38b75; margin-top: auto;
@@ -182,7 +155,7 @@
         <p>Kumpulan doa, pesan, dan momen dari teman bersua hari ini</p>
       </div>
     </div>
-
+  
     <div class="qr-box">
       <img src="sualoka (1).png" alt="QR Kirim Ucapan">
       <div class="qr-text">
@@ -247,6 +220,9 @@
         const rotAwal = (index % 2 === 0 ? -2.2 : 1.8) + 'deg';
         const rotAkhir = (index % 2 === 0 ? 2.2 : -2.0) + 'deg';
 
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bubble-drag-wrapper';
+
         const div = document.createElement('div');
         div.className = 'kartu-ucapan';
         div.style.setProperty('--durasi', durasi);
@@ -262,7 +238,29 @@
           </div>
           <div class="waktu">${tanggal}</div>
         `;
-        listUcapan.appendChild(div);
+
+        // Event geser jari (touchscreen) & mouse
+        let posX = 0, posY = 0, awalX = 0, awalY = 0, geser = false;
+        wrapper.addEventListener('pointerdown', (e) => {
+          geser = true;
+          wrapper.style.zIndex = Date.now() % 10000;
+          awalX = e.clientX - posX;
+          awalY = e.clientY - posY;
+          wrapper.setPointerCapture(e.pointerId);
+        });
+        wrapper.addEventListener('pointermove', (e) => {
+          if (!geser) return;
+          posX = e.clientX - awalX;
+          posY = e.clientY - awalY;
+          wrapper.style.transform = `translate(${posX}px, ${posY}px)`;
+        });
+        wrapper.addEventListener('pointerup', (e) => {
+          geser = false;
+          wrapper.releasePointerCapture(e.pointerId);
+        });
+
+        wrapper.appendChild(div);
+        listUcapan.appendChild(wrapper);
       });
     } catch (error) {
       listUcapan.innerHTML = '<p style="color:#ff6b6b;">Error koneksi: ' + escapeHtml(error.message) + '</p>';
