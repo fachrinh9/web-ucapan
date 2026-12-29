@@ -7,53 +7,116 @@
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
     body {
-      background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-      margin: 0; padding: 20px; color: #333;
+      background-color: #160f0a;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(111, 78, 55, 0.35) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(166, 123, 91, 0.25) 0%, transparent 55%),
+        radial-gradient(rgba(255, 248, 231, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      margin: 0; padding: 20px; color: #f7efe5;
       display: flex; justify-content: center; align-items: center; min-height: 100vh;
     }
     .container {
-      width: 100%; max-width: 500px; background: #fff;
-      padding: 28px; border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      width: 100%; max-width: 460px;
+      background: rgba(30, 20, 14, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(212, 163, 115, 0.35);
+      padding: 26px 24px; border-radius: 24px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6);
     }
-    h1 { text-align: center; color: #e91e63; margin: 0 0 5px 0; }
-    p.subtitle { text-align: center; color: #666; font-size: 14px; margin-bottom: 25px; }
-    .form-group { margin-bottom: 15px; }
-    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+
+    /* Logo Sualoka di Tengah Atas */
+    .logo-header {
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 18px;
+    }
+    .sualoka-logo-box {
+      background: #14100d;
+      border: 1.5px solid #D9821E;
+      padding: 10px 18px;
+      border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+      margin-bottom: 12px;
+    }
+    .sualoka-logo-title {
+      font-weight: 800; font-size: 17px; letter-spacing: 2px;
+      color: #ffffff; margin-top: 4px; line-height: 1;
+    }
+    .sualoka-logo-sub {
+      font-size: 7px; letter-spacing: 2.4px; color: #D9821E; margin-top: 3px;
+    }
+
+    h1 { text-align: center; color: #e6ccb2; margin: 0 0 5px 0; font-size: 22px; }
+    p.subtitle { text-align: center; color: #b09a86; font-size: 13px; margin: 0 0 22px 0; }
+
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13.5px; color: #e6ccb2; }
     input[type="text"], textarea {
-      width: 100%; padding: 12px; border: 1px solid #ddd;
-      border-radius: 10px; font-size: 14px; outline: none;
+      width: 100%; padding: 12px;
+      background: #1a120c; color: #f5ebe0;
+      border: 1px solid rgba(212, 163, 115, 0.35);
+      border-radius: 12px; font-size: 14px; outline: none;
+      transition: border-color 0.2s;
     }
-    input[type="text"]:focus, textarea:focus { border-color: #e91e63; }
+    input[type="text"]::placeholder, textarea::placeholder { color: #7a6655; }
+    input[type="text"]:focus, textarea:focus { border-color: #D9821E; }
+
     input[type="file"] {
-      width: 100%; padding: 10px; border: 1px dashed #e91e63;
-      border-radius: 10px; background: #fff9fb; font-size: 13px; cursor: pointer;
+      width: 100%; padding: 11px;
+      border: 1.5px dashed #D9821E;
+      border-radius: 12px; background: rgba(217, 130, 30, 0.08);
+      color: #e6ccb2; font-size: 13px; cursor: pointer;
     }
+    input[type="file"]::file-selector-button {
+      background: #D9821E; color: #160f0a; border: none;
+      padding: 6px 12px; border-radius: 8px; font-weight: bold;
+      margin-right: 10px; cursor: pointer;
+    }
+
     #previewFoto {
-      display: none; max-width: 100%; max-height: 220px;
-      border-radius: 10px; margin-top: 10px; object-fit: cover;
+      display: none; width: 100%; max-height: 220px;
+      border-radius: 12px; margin-top: 10px; object-fit: cover;
+      border: 1px solid rgba(212, 163, 115, 0.4);
     }
+
     .btn-primary {
-      width: 100%; padding: 13px; background: #e91e63; color: white;
-      border: none; border-radius: 10px; font-size: 16px; font-weight: bold;
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, #D9821E, #b86810);
+      color: #160f0a; border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.3px;
       cursor: pointer; transition: 0.2s;
+      box-shadow: 0 6px 18px rgba(217, 130, 30, 0.3);
     }
-    .btn-primary:hover { background: #c2185b; }
-    .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { background: #55483d; color: #998a7c; cursor: not-allowed; box-shadow: none; }
+
     .link-wall {
-      display: block; text-align: center; margin-top: 18px;
-      padding: 11px; border: 1px solid #e91e63; border-radius: 10px;
-      color: #e91e63; text-decoration: none; font-weight: 600; font-size: 14px;
+      display: block; text-align: center; margin-top: 14px;
+      padding: 11px; border: 1px solid rgba(212, 163, 115, 0.4); border-radius: 12px;
+      color: #e6ccb2; text-decoration: none; font-weight: 600; font-size: 13.5px;
       transition: 0.2s;
     }
-    .link-wall:hover { background: #fff5f8; }
+    .link-wall:hover { background: rgba(212, 163, 115, 0.12); }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>Kirim Ucapan 🎉</h1>
-  <p class="subtitle">Tulis doa, harapan, atau pesan spesialmu di bawah ini</p>
+  <div class="logo-header">
+    <div class="sualoka-logo-box">
+      <svg width="62" height="38" viewBox="0 0 140 85" fill="none" xmlns="http://w3.org">
+        <path d="M18 74 H48 C48 48, 62 34, 78 30 C66 16, 46 14, 32 26 C20 36, 18 54, 18 74 Z" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M122 74 H92 C92 48, 78 34, 62 30 C74 16, 94 14, 108 26 C120 36, 122 54, 122 74 Z" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse cx="70" cy="56" rx="9" ry="13.5" fill="#D9821E"/>
+        <path d="M70 43.5 C66.5 51, 73.5 60, 70 68.5" stroke="#181818" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <div class="sualoka-logo-title">SUALOKA</div>
+      <div class="sualoka-logo-sub">TEMPAT BERSUA</div>
+    </div>
+    <h1>Kirim Sapaan & Cerita ☕</h1>
+    <p class="subtitle">Bagikan pesan hangat dan momen bersuamu di sini</p>
+  </div>
 
   <form id="formUcapan">
     <div class="form-group">
@@ -63,19 +126,19 @@
 
     <div class="form-group">
       <label for="pesan">Isi Ucapan</label>
-      <textarea id="pesan" rows="4" placeholder="Tulis ucapanmu di sini..." required></textarea>
+      <textarea id="pesan" rows="4" placeholder="Tulis pesan atau doamu di sini..." required></textarea>
     </div>
 
     <div class="form-group">
       <label for="fileFoto">Ambil Foto Langsung di Lokasi (Opsional)</label>
-      <input type="file" id="fileFoto" accept="image/*" capture="user">
+      <input type="file" id="fileFoto" accept="image/*" capture="environment">
       <img id="previewFoto" alt="Preview foto">
     </div>
 
-    <button type="submit" id="btnKirim" class="btn-primary">Kirim Ucapan</button>
+    <button type="submit" id="btnKirim" class="btn-primary">Kirim ke Sualoka Wall</button>
   </form>
 
-  <a href="ucapan.html" class="link-wall">Lihat Ucapan Masuk →</a>
+  <a href="ucapan.html" class="link-wall">Lihat Dinding Ucapan →</a>
 </div>
 
 <script>
@@ -185,12 +248,11 @@
         throw new Error(errText || response.statusText);
       }
 
-      // Langsung pindah ke halaman Ucapan Masuk setelah berhasil kirim
       window.location.href = 'ucapan.html';
     } catch (error) {
       alert(error.message);
       btnKirim.disabled = false;
-      btnKirim.textContent = 'Kirim Ucapan';
+      btnKirim.textContent = 'Kirim ke Sualoka Wall';
     }
   });
 </script>
